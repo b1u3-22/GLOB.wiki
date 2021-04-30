@@ -25,3 +25,31 @@
 ## How to delete modules?
 * Just delete the file in the `cogs` folder
 * If you deleted file without restarting GLOB you should use the `.unload` command
+
+## Making your own modules
+* Every module has to be defined in a file with class that extends `commands.Cog`
+    * Simple module named `myModule`
+    * ```
+         class myModule(commands.Cog):
+             def __init__(self, bot):
+      ```
+* It also has to have a `setup()` function defined outside the class
+    * This is crucial for the bot to load the cog and be able to recognize the defined commands
+    * ```
+        def setup(bot):
+            bot.add_cog(myModule(bot))
+      ```
+* I strongly advice you to define function for getting prefixes
+    * This is snipped from GLOBs code 
+    * ```
+        def get_prefix(bot, message):
+            conn = sqlite.connect("data/internal.db")
+            try:
+                return conn.execute(f"SELECT * FROM prefixes WHERE guild_id = {message.guild.id}").fetchall()[0][2]
+            except:
+                conn.execute(f"INSERT INTO prefixes VALUES(NULL, ?, ?)", (message.guild.id, "."))
+                conn.commit()
+            return conn.execute(f"SELECT * FROM prefixes WHERE guild_id = {message.guild.id}").fetchall()[0][2]
+
+            conn.close()
+      ```
